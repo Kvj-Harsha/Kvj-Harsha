@@ -7,11 +7,11 @@ from pathlib import Path
 
 USER = "Kvj-Harsha"
 WEEKS, PITCH = 53, 16
-BANDS = [0, 1, 2, 0, 1]                       # years ago, top to bottom
+BANDS = [0, 1, 2, 0, 1, 2, 0]                 # years ago, top to bottom
 YEARS = max(BANDS) + 1
 W, H = WEEKS * PITCH, len(BANDS) * 7 * PITCH
 SECONDS, HOLD = 64, 10                        # loop length, % at rest
-PX, PY, PW, PH = 72, 40, W - 144, H - 80      # glass panel
+PX, PY, PW, PH = 48, 40, W - 96, H - 80       # glass panel
 LEVEL = {"NONE": .07, "FIRST_QUARTILE": .3, "SECOND_QUARTILE": .5,
          "THIRD_QUARTILE": .74, "FOURTH_QUARTILE": 1}
 THEMES = {
@@ -19,20 +19,38 @@ THEMES = {
     "light": dict(ink="#1c1b19", glass="#ffffff", tint=.45, edge="#1c1b19", rim=.16, soft=.68),
 }
 NAME, BIO = "Harsha", "Applied AI/ML, IIIT Raichur"
+GH = "https://github.com/"
+ME = GH + USER + "/"
+MERGED = GH + "search?type=pullrequests&q=is%3Amerged+author%3A" + USER + "+repo%3Acognizant-ai-lab%2F"
+# (name, link, award, description)
 PROJECTS = [
-    ("open source", [("neuro-san", "Cognizant AI Lab agent framework. 3 merged"),
-                     ("iiitr.ac.in", "institute sites. 80+ merged, private repos")]),
-    ("ai", [("sentinel", "incident-triage agents that refuse to guess"),
-            ("adaptive pipeline", "kafka + spark, scaled by verified agents"),
-            ("radar", "what hard thresholds cost. SERI 2026 poster"),
-            ("cleavagegnn", "peptide fragmentation, bond by bond"),
-            ("ghost", "victorian prose or AI imitation")]),
-    ("utility", [("pergx", "parallel regex search in C++, from perg"),
-                 ("mapx", "coordinates to places, with CSV import"),
-                 ("synk", "class timetables and exams on your phone")]),
-    ("web", [("resorcex", "file sharing with short links and passwords"),
-             ("studentsphere", "student portal, built with a team"),
-             ("taskex", "shared tasks in real time. in progress")]),
+    ("open source", [
+        ("neuro-san", MERGED + "neuro-san", "", "Cognizant AI Lab agent framework. 2 merged"),
+        ("neuro-san studio", MERGED + "neuro-san-studio", "", "the playground for its agents. 1 merged"),
+        ("IIIT Raichur sites", "https://iiitr.ac.in", "", "80+ merged pull requests, private repos")]),
+    ("ai agents", [
+        ("Sentinel", ME + "sentinel-agent", "Cognizant Hackathon winner.", "incident triage"),
+        ("Adaptive Data Pipeline", ME + "self-adaptive-data-pipeline", "", "Kafka and Spark, scaled by verified agents"),
+        ("Clinical Decision Support", ME + "agentic-clinical-DSS", "", "evidence-backed summaries for clinicians"),
+        ("Sahakathanam", ME + "Sahakathanam", "", "shared storytelling in Indian languages")]),
+    ("ml research", [
+        ("Weak Targets in Radar", ME + "radar-weak-target-loss", "", "what hard thresholds miss. SERI 2026 poster"),
+        ("Peptide Cleavage GNN", ME + "ms2-peptide-fragmentation-using-GNN", "", "how peptides break, predicted bond by bond"),
+        ("CLIP Image-Text Search", ME + "mmrcs-mml-iiith", "", "find images by words, and words by image"),
+        ("Underwater Vision", ME + "Hybrid-DIP-ViT-Underwater-Segmentation", "", "segmenting murky images with a light ViT")]),
+    ("data", [
+        ("Earthquake Pipeline", ME + "earthquakepipeline", "", "Azure, Databricks, Synapse and Power BI"),
+        ("Azure Retail Data", ME + "AZdb_big-data-azure-e2e", "", "customer and order data for Databricks")]),
+    ("utility", [
+        ("pergx Code Search", ME + "pergx", "", "parallel regex search in C++, from perg"),
+        ("Mapx Locator", ME + "Mapx", "", "coordinates to places, with CSV import"),
+        ("Synk Timetable", ME + "synk", "", "classes and exams on your phone")]),
+    ("web", [
+        ("eDeepNA", ME + "eDeepNA", "Smart India Hackathon finalist.", "deep-sea eDNA"),
+        ("EcoCarb", ME + "ecocarb", "National hackathon special mention.", "car CO2"),
+        ("ResorceX File Sharing", ME + "ResorceX", "", "short links and password locks"),
+        ("StudentSphere Portal", ME + "studentsphere", "", "campus life in one place, built with a team"),
+        ("Taskex", ME + "taskex", "", "shared tasks in real time. in progress")]),
 ]
 
 
@@ -66,7 +84,7 @@ def field(levels, first, today):
                 if d <= today:
                     marks.setdefault(levels.get(str(d), "NONE"), []).append(f"M{x * PITCH + 4} {y + 4}h8v8h-8z")
             key = f"{band}{day}"
-            back = ago in BANDS[:band]             # a repeated year drifts the other way
+            back = BANDS[:band].count(ago) % 2    # a repeated year drifts the other way
             lane = 6 - day if back else day
             laps = lane - 3
             defs.append(f'<g id="d{key}">' + "".join(
@@ -84,12 +102,24 @@ def words(t):
     y += 70
     for group, items in PROJECTS:
         out.append(f'<text x="{x}" y="{y}" class="q">{escape(group)}</text>')
-        for name, what in items:
+        for name, _, award, what in items:
             out.append(f'<text x="{x + 118}" y="{y}" class="p">{escape(name)}</text>'
-                       f'<text x="{x + 278}" y="{y}" class="w">{escape(what)}</text>')
+                       f'<text x="{x + 312}" y="{y}" class="w">'
+                       + (f'<tspan class="a">{escape(award)}</tspan> ' if award else "") + f"{escape(what)}</text>")
             y += 22
         y += 14
     return "".join(out)
+
+
+def links():
+    """The same list as real links, for the README."""
+    lines = []
+    for group, items in PROJECTS:
+        lines += ["", group]
+        for name, url, award, what in items:
+            text = f"<b>{escape(award)}</b> {escape(what)}" if award else escape(what)
+            lines.append(f'<a href="{escape(url)}">{escape(name)}</a>{" " * (27 - len(name))}{text}')
+    return "<pre>\n" + "\n".join(lines[1:]) + "\n</pre>"
 
 
 def svg(defs, rows, t):
@@ -100,7 +130,7 @@ def svg(defs, rows, t):
     ink, panel = t["ink"], f'x="{PX}" y="{PY}" width="{PW}" height="{PH}" rx="18"'
     cells = f'fill="{ink}" stroke="{ink}" stroke-width="4" stroke-linejoin="round"'
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{escape(NAME)}. {escape(BIO)}">
-<style>{css}text{{fill:{ink};font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}}.n{{font:600 24px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}}.b{{font:15px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;opacity:.8}}.q{{opacity:{t["soft"]}}}.p{{font-weight:600}}.w{{opacity:.84}}@media(prefers-reduced-motion:reduce){{g{{animation:none!important}}}}</style>
+<style>{css}text{{fill:{ink};font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}}.n{{font:600 24px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}}.b{{font:15px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;opacity:.8}}.q{{opacity:{t["soft"]}}}.p{{font-weight:600}}.w{{fill-opacity:.8}}.a{{fill-opacity:1;font-weight:600}}@media(prefers-reduced-motion:reduce){{g{{animation:none!important}}}}</style>
 <defs>{defs}<clipPath id="o"><rect width="{W}" height="{H}" rx="12"/></clipPath><clipPath id="c"><rect {panel}/></clipPath>
 <filter id="f" filterUnits="userSpaceOnUse" x="{PX - 24}" y="{PY - 24}" width="{PW + 48}" height="{PH + 48}"><feGaussianBlur stdDeviation="7"/></filter>
 <linearGradient id="e" x2=".6" y2="1"><stop stop-color="{t["edge"]}" stop-opacity="{t["rim"] * 1.8:.2f}"/><stop offset=".5" stop-color="{t["edge"]}" stop-opacity="{t["rim"] * .5:.2f}"/><stop offset="1" stop-color="{t["edge"]}" stop-opacity="{t["rim"]}"/></linearGradient></defs>
@@ -119,9 +149,13 @@ if __name__ == "__main__":
     first = sunday - timedelta(weeks=YEARS * WEEKS - 1)
     levels = fetch(first, today)
     defs, rows = field(levels, first, today)
-    out = Path(__file__).parent.parent / "assets"
+    root = Path(__file__).parent.parent
+    out = root / "assets"
     out.mkdir(exist_ok=True)
     for name, theme in THEMES.items():
-        (out / f"card-{name}.svg").write_text(svg(defs, rows, theme), encoding="utf-8")
+        (out / f"card-{name}.svg").write_bytes(svg(defs, rows, theme).encode())
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    head, tail = readme[:readme.index("<pre>")], readme[readme.index("</pre>") + 6:]
+    (root / "README.md").write_bytes((head + links() + tail).encode())
     active = sum(v != "NONE" for v in levels.values())
     print(f"{first} to {today}: {active} active days")
